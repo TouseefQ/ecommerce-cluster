@@ -22,9 +22,7 @@ The system is composed of 3 distinct microservices and 2 databases:
 
 ## 🏗️ Infrastructure Diagram
 
-[ React Frontend ]  <-- HTTP -->  [ Node Auth Service ]  <-- SQL -->  [ PostgreSQL ]
-        |
-        +------------- HTTP -->  [ Python Product Service ] <-- NoSQL --> [ MongoDB ]
+![E-Commerce Architecture Diagram](architecture-diagram.png)
 
 ---
 
