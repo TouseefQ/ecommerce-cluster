@@ -1,0 +1,63 @@
+version: '3.8'
+
+services:
+  # ----------------------------
+  # Service 1: Auth (Node + PG)
+  # ----------------------------
+  auth-service:
+    build: ./auth-service
+    ports:
+      - "4000:4000"
+    environment:
+      - DB_HOST=postgres
+      - DB_USER=user
+      - DB_PASSWORD=password
+      - DB_NAME=auth_db
+      - JWT_SECRET=mysecretkey
+    depends_on:
+      - postgres
+
+  postgres:
+    image: postgres:13
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: auth_db
+    ports:
+      - "5432:5432"
+    # Mount the init.sql to run automatically on startup
+    volumes:
+      - ./auth-service/init.sql:/docker-entrypoint-initdb.d/init.sql
+
+  # ----------------------------
+  # Service 2: Products (Python + Mongo)
+  # ----------------------------
+  product-service:
+    build: ./product-service
+    ports:
+      - "5000:5000"
+    environment:
+      - MONGO_URI=mongodb://mongo:27017/ecommerce
+    depends_on:
+      - mongo
+
+  mongo:
+    image: mongo:5.0
+    ports:
+      - "27017:27017"
+
+  # ----------------------------
+  # Service 3: Frontend (React)
+  # ----------------------------
+  frontend:
+    build: ./frontend
+    ports:
+      - "3000:3000"
+    # This environment variable handles a common bug with React in Docker
+    environment:
+      - WATCHPACK_POLLING=true
+    stdin_open: true 
+    tty: true
+    depends_on:
+      - auth-service
+      - product-service
